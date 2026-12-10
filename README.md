@@ -1,169 +1,124 @@
-# CivicSync — Team BitBenders
+# CivicSync
 
-> **From civic complaint to coordinated resolution.**
+**Intelligence for Better Cities.**
 
-CivicSync is a local-first civic maintenance prototype that converts natural-language complaints into structured, traceable service tickets. It combines a React/Vite interface, Flask API, database-backed routing and optional Gemini analysis.
+CivicSync is a production-oriented, AI-assisted municipal operations and urban infrastructure platform built with **Python**, **Flask**, **MySQL**, **Google Gemini**, and **Leaflet**. It connects citizens, municipal administrators, department supervisors, field crews, contractors, and auditors across the complete civic lifecycle:
 
-## Problem
+**Report → Validate → Classify → Locate → Prioritize → Route → Assign → Resolve → Verify → Analyze → Prevent**
 
-Citizens can describe maintenance problems naturally without knowing the responsible department. CivicSync turns that report into:
+---
 
-**Complaint → Analysis → Category → Department → Ticket → Status history → Workflow**
+## Key Capabilities
 
-## Implemented capabilities
+- **Citizen Experience Platform (`/citizen`)**: Multi-photo & voice (EN/HI) issue reporting, interactive map pin confirmation, pre-submit AI classification & duplicate check, location-derived ward jurisdiction, saved drafts, community corroboration/following, and before-and-after repair verification or reopening.
+- **Municipal Command Center (`/command`)**: Split-panel operations workspace, drill-down (`City → Zone → Ward → Department → Issue → Work Order`), saved filter presets, validated 13-state work-order state machine, intelligent worker assignment recommendations, audited SLA pause/extend controls, and `Ctrl/Cmd+K` command palette.
+- **Geospatial Intelligence System**: Leaflet map with `MarkerCluster`, `Leaflet.heat` heatmaps, synthetic demonstration ward GeoJSON boundaries (explicitly labeled), infrastructure asset layers, viewport loading, spatial hotspot analytics, and 8 selectable intelligence modes.
+- **Field Operations Workspace (`/field`)**: Mobile-first crew task management, navigation links, blocker & resource reporting, repair photo uploads (`Awaiting Verification`), and explicit offline caching with conflict-aware sync (`/api/field/sync`).
+- **Explainable AI Trust Center & Copilot**: Server-validated Gemini triage, persistent `ai_decisions` log, human override tracking, deterministic fallback when Gemini is unavailable, and a role-scoped **CivicSync Copilot** backed strictly by parameterized SQL queries.
+- **Infrastructure Lifecycle**: Asset Registry (with QR tokens), idempotent Preventive Maintenance Planner, City Pulse health index (with documented formula & limitations), heuristic recurrence risk indicators, and a PII-anonymized **Public Transparency Portal (`/transparency`)**.
 
-| Capability | Status |
-|---|---|
-| Complaint submission | ✅ |
-| Structured analysis | ✅ |
-| Gemini analysis | ✅ Optional |
-| Deterministic fallback | ✅ |
-| Department routing | ✅ |
-| Ticket history | ✅ |
-| Idempotent ticket creation | ✅ |
-| Citizen tracking token | ✅ |
-| Demo admin dashboard | ✅ Controlled demo |
-| Workflow events | ✅ |
-| Fetch.ai/uAgents transport | ⚠️ Separate runtime |
-| Production authentication | ❌ Not included |
+---
 
 ## Architecture
 
-~~~text
-React + Vite
-      │
-      ▼
-Flask REST API
-      │
-      ├── Analysis → Gemini or deterministic fallback
-      ├── Routing  → department rules
-      └── SQLAlchemy → SQLite / MySQL
-                           │
-                           ▼
-                    Ticket + History
-~~~
+```text
+Browser Workspaces (/ , /citizen , /command , /field , /transparency)
+                                │
+                                ▼
+             Flask Application Factory (civicsync/)
+    CSRF & Security Headers · RBAC · Rate Limiting · Request IDs
+    auth | citizen | operations | geospatial | assets | intelligence
+         │                      │                      │
+         ▼                      ▼                      ▼
+   Google Gemini            MySQL 8.0            Notifications
+  gemini_service.py     Work Orders · SLA       In-App + SMS Log
+  (advisory sandbox)    Assets · Audit Log      (Console / Twilio)
+```
 
-Flask remains authoritative for validation and persistence. AI analysis produces a constrained proposal and does not directly write database records.
+---
 
-## Project structure
+## Application Screenshots
 
-~~~text
-frontend/    React + TypeScript + Vite
-backend/     Flask API, agents, models and tests
-api/         Vercel serverless entry point
-docs/        Technical documentation
-~~~
+### 1. Public Landing Page & Live Map Preview
+![CivicSync Landing Page](docs/screenshots/01-landing.png)
 
-## Quick start
+### 2. Municipal Command Center & Operations Workspace
+![CivicSync Command Overview](docs/screenshots/04-command-overview.png)
+![CivicSync Operations Workspace](docs/screenshots/05-operations-workspace.png)
 
-### Backend
+### 3. Geospatial Intelligence & AI Trust Center
+![CivicSync Geospatial Intelligence](docs/screenshots/06-geospatial-intelligence.png)
+![CivicSync AI Trust Center](docs/screenshots/07-ai-trust-center.png)
 
-~~~powershell
-Copy-Item .env.example .env
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend\requirements.txt
-python backend\app.py
-~~~
+### 4. Citizen Portal, Public Transparency & Mobile Field Workspace
+![CivicSync Citizen Portal](docs/screenshots/03-citizen-portal.png)
+![CivicSync Public Transparency Portal](docs/screenshots/02-transparency.png)
+![CivicSync Field Worker Mobile](docs/screenshots/10-field-worker-mobile.png)
 
-### Frontend
+---
 
-~~~powershell
-cd frontend
-npm ci
-npm run dev
-~~~
+## Quick Start
 
-Open the Vite URL, normally http://localhost:5173. The Flask API normally runs at http://127.0.0.1:5000.
+### Local Setup (Python 3.12+ & MySQL 8.0)
 
-## Configuration
+```bash
+cp env.example .env
+pip install -r requirements.txt
+mysql -u root -p < schema.sql
+# Or upgrade an existing TerraSync database safely:
+# mysql -u root -p terrasync < migrations/005_civicsync_core.sql
+python seed_data.py --reset
+flask --app app run --debug
+```
 
-| Variable | Purpose |
-|---|---|
-| DATABASE_URL | SQLAlchemy database URL |
-| SECRET_KEY | Application signing secret |
-| FRONTEND_URL | Allowed browser origin(s) |
-| GEMINI_API_KEY | Enables live Gemini analysis |
-| DEMO_MODE | Enables controlled sample records |
-| ALLOW_DEMO_ADMIN_HEADER | Local/demo-only admin shortcut |
-| ADMIN_API_TOKEN | Optional server-side bearer token |
-| UAGENTS_ENABLED / AGENTVERSE_URL | Optional distributed-agent configuration |
+Open **http://127.0.0.1:5000**.
 
-Never put secrets or agent seeds in frontend code.
+### Docker Setup
 
-## Demo flow
+```bash
+cp env.example .env
+docker compose up -d --build
+docker compose run --rm web python seed_data.py --reset
+```
 
-1. Open Report a Complaint.
-2. Enter a maintenance complaint and location.
-3. Preview the structured analysis.
-4. Create the ticket.
-5. Use the tracking token to retrieve the protected ticket.
-6. Open Department Dashboard to advance the demo workflow.
-7. Inspect AI Agents for actual stored workflow events and configuration status.
+---
 
-## API
+## Demo & Testing
 
-| Endpoint | Access | Purpose |
-|---|---|---|
-| GET /api/health | Public | Health/configuration status |
-| POST /api/complaints/analyze | Public | Unsaved structured analysis |
-| POST /api/complaints | Public | Validate, route and persist ticket |
-| GET /api/tickets/<reference> | Tracking token | Protected citizen lookup |
-| GET /api/tickets | Demo admin | Queue/list tickets |
-| PATCH /api/tickets/<reference>/status | Demo admin | Status transition and history |
-| GET /api/departments | Public | Department mappings |
-| GET /api/dashboard/summary | Demo admin | Dashboard metrics |
-| GET /api/agents/status | Public | Integration/configuration status |
-| GET /api/agents/events | Demo admin | Persisted workflow events |
+See [Demo Guide](docs/DEMO_GUIDE.md) for isolated demo role accounts (`DEMO-ADMIN`, `DEMO-SUP`, `DEMO-WORK`, `demo.citizen@civicsync.demo`).
 
-## Security boundary
+Run the automated test suite (AI trust layer, offline AI evaluation dataset, and MySQL integration tests):
 
-The X-Demo-Role: admin mechanism is **not authentication**. It exists only for a controlled local/hackathon demonstration.
+```bash
+python -m pytest tests -v
+```
 
-Production requires real administrator authentication, secure secrets, rate limiting, precise CORS, a production database with migrations and server-side credential handling.
+Run the Playwright browser end-to-end suite (against a running local server):
 
-Optional uAgents/Agentverse processes must be independently started and health-verified before the UI or documentation claims distributed agent execution.
+```bash
+python tests/test_e2e_browser.py
+```
 
-## Testing
+---
 
-~~~powershell
-cd backend
-python -m pytest -q
+## Documentation Index
 
-cd ..\frontend
-npm ci
-npm run build
-~~~
+- [Product Audit (Phase 0)](docs/PRODUCT_AUDIT.md)
+- [Product Roadmap](docs/PRODUCT_ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema & Migrations](docs/DATABASE.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [AI Architecture & Trust](docs/AI_ARCHITECTURE.md)
+- [Security & Privacy](docs/SECURITY.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Testing & QA](docs/TESTING.md)
+- [Demo Guide](docs/DEMO_GUIDE.md)
 
-## Deployment
+---
 
-The repository includes a Vercel deployment path using the frontend as the static surface and Flask through api/index.py. Use persistent database storage for production rather than ephemeral SQLite.
+## Known Limitations
 
-See docs/DEPLOYMENT.md and docs/INTEGRATIONS.md for deployment and optional agent configuration.
-
-## Documentation
-
-Start with docs/README.md.
-
-- docs/ARCHITECTURE.md — system and data flow
-- docs/SETUP.md — local configuration
-- docs/AI.md — Gemini and fallback behavior
-- docs/API.md — endpoint details
-- docs/SECURITY.md — security boundary
-- docs/TESTING.md — verification
-- docs/DEPLOYMENT.md — deployment
-- docs/INTEGRATIONS.md — uAgents/Agentverse boundary
-
-## Team BitBenders
-
-- Aayush Singh — Team Leader / Backend & Agent Architecture
-- Ayush Yadav — UI/UX Designer
-- Kaushal Jha — Frontend Developer
-
-## Project status
-
-**Hackathon prototype.** The local workflow is functional, while production authentication, migration management, rate limiting and distributed-agent verification remain deployment requirements.
-
-## License
-
-See LICENSE.
+- **Ward Boundaries:** Included Noida/Greater Noida ward GeoJSON polygons are synthetic demonstration boundaries (`is_synthetic_boundary=TRUE`) and must be replaced with official municipal GIS shapefiles for production deployment.
+- **Live Gemini & Twilio:** Live AI reasoning and SMS delivery require valid `GEMINI_API_KEY` and `TWILIO_*` credentials; without them, CivicSync runs safely via deterministic fallback and console SMS logging.
+- **Local Photo Storage:** Default local development stores validated uploads under `public/uploads/issues/`; production deployments should configure S3-compatible object storage (`S3_*` env vars).
+- **Database Audit Enforcement:** Application routes expose zero update/delete operations on `audit_events`; production DB administrators should additionally revoke `UPDATE` and `DELETE` privileges on `audit_events` for the application database user.

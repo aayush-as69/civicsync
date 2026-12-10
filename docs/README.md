@@ -1,45 +1,24 @@
-# CivicSync Documentation
+# TerraSync Documentation
 
-Technical documentation for CivicSync, the local-first civic complaint and routing prototype.
+Technical documentation for TerraSync, the Gemini-assisted civic complaint and resolution prototype.
 
 ## Documentation map
 
 | Document | Purpose |
 |---|---|
-| [Architecture](ARCHITECTURE.md) | Frontend, Flask API, analysis and routing flow |
-| [Setup](SETUP.md) | Local development and environment configuration |
-| [AI analysis](AI.md) | Gemini integration, validation and local fallback |
-| [API](API.md) | Endpoint behavior and access boundaries |
-| [Security](SECURITY.md) | Demo authentication boundary and production requirements |
-| [Deployment](DEPLOYMENT.md) | Vercel and backend deployment model |
-| [Testing](TESTING.md) | Backend tests and frontend build verification |
-| [Integration boundaries](INTEGRATIONS.md) | uAgents/Agentverse and other optional integrations |
+| ARCHITECTURE.md | Request, trust-layer and workflow architecture |
+| SETUP.md | Local, Docker and environment setup |
+| AI.md | Gemini validation, confidence gating and fallback behavior |
+| SECURITY.md | Authentication, secrets, upload and authorization boundaries |
+| API.md | Endpoint inventory and access rules |
+| TESTING.md | Unit, integration and pre-demo verification |
+| DEPLOYMENT.md | Docker, Gunicorn, Caddy and production checklist |
+| OPERATIONS.md | Database, migrations, SMS and monitoring procedures |
 
-## Architecture
+## Core design principle
 
-```text
-React + Vite
-     │
-     ▼
- Flask REST API
-     │
-     ├── Analysis Agent
-     │      ├── Gemini (optional)
-     │      └── deterministic local fallback
-     │
-     ├── Routing Agent
-     │      └── department rules
-     │
-     └── SQLAlchemy
-            │
-            ▼
-        SQLite / MySQL
-```
+Gemini is an advisory analysis layer. It never receives a database write capability. Flask validates the model response, applies confidence and duplicate gates, and decides whether the ticket can be auto-routed or must go to a human queue.
 
-Flask remains authoritative for validation and persistence. AI analysis produces a constrained proposal; it does not directly mutate the database.
+## Source-of-truth rule
 
-## Security boundary
-
-The current demo-admin header is intentionally not production authentication. Production deployment requires real authenticated sessions or equivalent administrator identity controls, rate limiting, secure secrets and a production database configuration.
-
-Optional uAgents/Agentverse processes must be independently started and health-verified before the UI or documentation claims distributed agent execution.
+The implementation and tests are authoritative. Documentation must not claim live Twilio, cloud deployment, Hinglish recognition, distributed agents or production authentication unless those paths have been verified in the current environment.
