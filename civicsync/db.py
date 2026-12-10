@@ -1,6 +1,7 @@
 """CivicSync — MySQL connection management, transactions, and migrations."""
 
 from contextlib import contextmanager
+import logging
 import os
 import pymysql
 import pymysql.cursors
@@ -64,7 +65,8 @@ def check_db_health():
                 return bool(row and row.get("ok") == 1)
         finally:
             conn.close()
-    except Exception:
+    except Exception as exc:
+        logging.getLogger("civicsync.db").warning("DB health check failed: %s: %s", type(exc).__name__, exc)
         return False
 
 
