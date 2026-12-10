@@ -2,7 +2,6 @@
 
 import os
 import sys
-from playwright.sync_api import sync_playwright
 
 BASE_URL = os.environ.get("CIVICSYNC_E2E_URL", "http://127.0.0.1:5055")
 SHOT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "screenshots")
@@ -10,6 +9,8 @@ os.makedirs(SHOT_DIR, exist_ok=True)
 
 
 def run_e2e():
+    from playwright.sync_api import sync_playwright
+
     errors = []
     server_500s = []
 
