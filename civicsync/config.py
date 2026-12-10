@@ -28,7 +28,7 @@ SECRET_KEY = resolve_secret_key()
 
 
 def get_db_config():
-    return dict(
+    cfg = dict(
         host=os.environ.get("DB_HOST", "localhost"),
         port=int(os.environ.get("DB_PORT", 3306)),
         user=os.environ.get("DB_USER", "terrasync_app"),
@@ -36,6 +36,11 @@ def get_db_config():
         database=os.environ.get("DB_NAME", "terrasync"),
         autocommit=True,
     )
+    # Hosted MySQL (TiDB Cloud, PlanetScale, Aiven, RDS) needs TLS. DB_SSL=true
+    # verifies the server against the system CA bundle, or DB_SSL_CA if set.
+    if os.environ.get("DB_SSL", "").lower() in ("1", "true", "yes"):
+        cfg["ssl"] = {"ca": os.environ.get("DB_SSL_CA", "/etc/ssl/certs/ca-certificates.crt")}
+    return cfg
 
 
 CITIZEN_COOKIE = "terrasync_session"

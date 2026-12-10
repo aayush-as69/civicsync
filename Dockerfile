@@ -17,4 +17,6 @@ RUN useradd --create-home appuser \
 USER appuser
 
 EXPOSE 8000
-CMD ["gunicorn", "-c", "gunicorn.conf.py", "app:app"]
+# BOOTSTRAP_DB=true creates the schema + demo data on an empty hosted database
+# (see scripts/bootstrap_db.py); it is a no-op once the schema exists.
+CMD ["sh", "-c", "if [ \"$BOOTSTRAP_DB\" = \"true\" ]; then python scripts/bootstrap_db.py || echo 'bootstrap_db failed; starting anyway'; fi; exec gunicorn -c gunicorn.conf.py app:app"]

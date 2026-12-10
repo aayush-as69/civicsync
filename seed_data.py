@@ -26,17 +26,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from civicsync.config import DEMONSTRATION_WARDS, DEPT_BY_CATEGORY  # noqa: E402
+from civicsync.config import DEMONSTRATION_WARDS, DEPT_BY_CATEGORY, get_db_config  # noqa: E402
 
-DB_CONFIG = dict(
-    host=os.environ.get("DB_HOST", "localhost"),
-    port=int(os.environ.get("DB_PORT", 3306)),
-    user=os.environ.get("DB_USER", "terrasync_app"),
-    password=os.environ.get("DB_PASSWORD", ""),
-    database=os.environ.get("DB_NAME", "terrasync"),
-    cursorclass=pymysql.cursors.DictCursor,
-    autocommit=False,
-)
+DB_CONFIG = {**get_db_config(), "cursorclass": pymysql.cursors.DictCursor, "autocommit": False}
 
 DEPARTMENTS = [
     ("SAN", "Sanitation", "Solid waste collection, street sweeping, and public sanitation"),
