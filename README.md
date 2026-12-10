@@ -2,6 +2,8 @@
 
 **Intelligence for Better Cities.**
 
+🔗 **Live demo:** [civicsync-cdrs.onrender.com](https://civicsync-cdrs.onrender.com) · demo logins: staff `DEMO-ADMIN`, citizen `demo.citizen@civicsync.demo` (password `password123`). Hosted on Render's free plan, so the first load after a while can take up to a minute.
+
 CivicSync is a production-oriented, AI-assisted municipal operations and urban infrastructure platform built with **Python**, **Flask**, **MySQL**, **Google Gemini**, and **Leaflet**. It connects citizens, municipal administrators, department supervisors, field crews, contractors, and auditors across the complete civic lifecycle:
 
 **Report → Validate → Classify → Locate → Prioritize → Route → Assign → Resolve → Verify → Analyze → Prevent**
