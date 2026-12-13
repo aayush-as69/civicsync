@@ -1,4 +1,4 @@
-# TerraSync AI
+# CivicSync AI
 
 ## Purpose
 
@@ -44,6 +44,15 @@ Automatic assignment is allowed only when the configured policy permits it and t
 ## Failure behavior
 
 An AI outage must not delete or reject the complaint. The issue can be filed with a fallback result or marked for review.
+
+## Where it lives
+
+- `gemini_service.py`: schema building, the Gemini call, `validate()`, model fallback and the `decide()` trust policy.
+- `civicsync/routes/citizen.py`: report preview and submission, which apply the trust policy and auto-routing.
+- `civicsync/services/intelligence.py`: the deterministic `local_triage_fallback()`, worker recommendations and Copilot helpers.
+- `civicsync/routes/intelligence.py`: the AI Trust Center, overrides and Copilot endpoints.
+
+See [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) for the full picture and [../GEMINI_SETUP.md](../GEMINI_SETUP.md) for configuration.
 
 ## Testing
 

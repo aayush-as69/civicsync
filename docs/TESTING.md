@@ -1,13 +1,24 @@
 # CivicSync — Testing & Quality Assurance
 
 ## Automated Test Suite
-Run all unit, AI evaluation, and MySQL integration tests:
+
+Install the test tools (they are not in `requirements.txt`) and run the unit, AI evaluation and MySQL integration tests:
+
 ```bash
+pip install -r requirements.txt pytest
 python -m pytest tests -v
 ```
 
+The integration tests read the `DB_*` settings and skip themselves when MySQL is unreachable. Load the schema and seed data first:
+
+```bash
+mysql -u root -p < schema.sql
+mysql -u root -p terrasync < migrations/005_civicsync_core.sql
+python seed_data.py --reset
+```
+
 ### Coverage Areas
-1. **`tests/test_gemini_service.py` (24 tests):** Schema enum validation, confidence clamping, hallucinated duplicate filtering, fallback model failover, timeout configuration, prompt-injection escaping, and trust policy gates.
+1. **`tests/test_gemini_service.py` (24 tests):** Schema enum validation, confidence clamping, hallucinated duplicate filtering, fallback model failover, timeout configuration, prompt-injection escaping, and trust policy gates. Needs no network, API key or database.
 2. **`tests/test_ai_eval_dataset.py`:** Representative evaluation dataset covering clear reports, wrong citizen category overrides, low-confidence ambiguity, duplicate matches, Hinglish multilingual input, non-civic spam, prompt-injection attacks, and offline fallback behavior.
 3. **`tests/test_civicsync_integration.py` (MySQL integration):**
    - `/healthz` and security headers
@@ -16,4 +27,20 @@ python -m pytest tests -v
    - Flagship E2E streetlight workflow (location-derived ward jurisdiction, work order creation, invalid state-jump rejection, worker recommendation & assignment, field worker RBAC, repair evidence submission, citizen reopen & verification, audit log)
    - Community corroboration deduplication & transparency PII omission
    - CivicSync Copilot grounding, confirmation gate, and idempotent preventive maintenance generation
-4. **`tests/test_e2e_browser.py` (Playwright):** Live Chromium verification across Landing, Transparency, Citizen Portal, Command Center (Overview, Split-panel Workspace, Geospatial Map, AI Trust Center, City Pulse, Copilot, `Ctrl+K` Palette), and Mobile Field Worker Workspace.
+4. **`tests/test_e2e_browser.py` (Playwright):** Live Chromium verification across Landing, Transparency, Citizen Portal, Command Center (Overview, Split-panel Workspace, Geospatial Map, AI Trust Center, City Pulse, Copilot, `Ctrl+K` Palette), and Mobile Field Worker Workspace. It is a script, not a pytest module.
+
+## Browser E2E
+
+```bash
+pip install playwright
+playwright install chromium
+python seed_data.py --reset
+python -c "import app; app.app.run(host='127.0.0.1', port=5055)" &
+python tests/test_e2e_browser.py
+```
+
+The script targets `CIVICSYNC_E2E_URL` (default `http://127.0.0.1:5055`).
+
+## Continuous Integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests targeting `main`. It starts a MySQL 8.0 service, loads `schema.sql` and migration 005, seeds demo data, runs `python -m pytest tests -v`, then re-seeds, starts the app on port 5055 and runs the Playwright suite.

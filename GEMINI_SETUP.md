@@ -1,10 +1,10 @@
-# TerraSync: Gemini setup
+# CivicSync: Gemini setup
 
-How TerraSync uses Gemini, how to turn it on, and how to confirm it is really running. For installing and running the whole app, see `README.md`.
+How CivicSync uses Gemini, how to turn it on, and how to confirm it is really running. For installing and running the whole app, see `README.md`.
 
-**Flow:** Citizen → Flask REST API → `gemini_service.py` (analyse + validate) → trust policy in `app.py` → structured civic ticket → auto-routing or human review → Admin / Citizen tracking.
+**Flow:** Citizen → Flask REST API (`civicsync/routes/citizen.py`) → `gemini_service.py` (analyse + validate) → trust policy (`decide()` in `gemini_service.py`) → structured civic ticket and work order → auto-routing or human review → Command Center / Citizen tracking. Every result is logged in `ai_decisions`.
 
-> **Gemini is advisory. TerraSync decides.** The model's output is treated as untrusted and validated before it can affect the civic workflow.
+> **Gemini is advisory. CivicSync decides.** The model's output is treated as untrusted and validated before it can affect the civic workflow.
 
 ## What Gemini receives and returns
 
@@ -39,15 +39,15 @@ Gemini returns structured JSON: `is_civic_issue`, `category`, `severity`, `title
 
    ```env
    GEMINI_API_KEY=your-key
-   GEMINI_MODEL=gemini-3.8-flash
-   GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_FALLBACK_MODEL=gemini-2.5-flash-lite
    GEMINI_TIMEOUT_SECONDS=25
    ```
 
-   The key is a **server-side secret**. Never put it in the HTML or JavaScript files. Use model IDs your key can access (see Google's model list).
+   These model values are the defaults in `env.example` and `gemini_service.py`. The key is a **server-side secret** (`GOOGLE_API_KEY` is accepted as an alias). Never put it in the HTML or JavaScript files. Use model IDs your key can access (see Google's model list).
 3. Database:
-   - Fresh database: `schema.sql` already includes everything.
-   - Existing database: run `migrations/001_gemini_ai.sql` and `migrations/004_ai_review_guard.sql` (plus `002`, `003` if not yet applied).
+   - Fresh database: `schema.sql` (which already includes migrations 001–004) followed by `migrations/005_civicsync_core.sql`, which adds the `ai_decisions` log.
+   - Existing database: apply any missing migrations in order (`001_gemini_ai.sql` through `005_civicsync_core.sql`).
 4. Run the app (`flask --app app run --debug`, or Docker; see `README.md`).
 
 ## Confirm Gemini is actually running
@@ -63,7 +63,8 @@ Submit one real report and check the response and the admin queue:
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+pip install pytest
+python -m pytest tests/test_gemini_service.py tests/test_ai_eval_dataset.py -v
 ```
 
 No network, API key or database needed. They cover schema re-validation, hallucinated duplicate codes, fallback on 429, both-models-fail, timeouts, prompt-injection quoting and the confidence / human-review policy.
@@ -83,7 +84,7 @@ To show the safety net, submit a vague or off-topic report: it should be filed b
 - Citizen OTPs are 6 digits and are printed in the Flask console in dev mode, for example:
 
   ```text
-  [DEV SMS to +91XXXXXXXXXX]: Your TerraSync verification code is 123456. It expires in 5 minutes.
+  [DEV SMS to +91XXXXXXXXXX]: Your CivicSync verification code is 123456. It expires in 5 minutes.
   ```
 - Authentication timestamps are stored and compared in UTC. The MySQL connection sets its session timezone to `+00:00`, so OTP and session expiry don't depend on the server's local timezone (relevant on Windows).
 - Voice and GPS need `localhost` or HTTPS in the browser.

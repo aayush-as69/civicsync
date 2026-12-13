@@ -3,7 +3,10 @@
 ## Isolated Demo Sandbox
 When `CIVICSYNC_DEMO_MODE=true` (enabled in local development), CivicSync provides an isolated Demo Role Switcher bar across all workspaces. Demo accounts use `DEMO-*` employee codes and `demo.citizen@civicsync.demo`.
 
-### Available Demo Accounts (Password: `password123`)
+### Available Demo Accounts
+
+All demo accounts share one demo password. `python seed_data.py --reset` prints it when it finishes, and the citizen sign-in page also shows it. Staff sign-in is followed by an OTP step; in development the code is printed to the console.
+
 | Role | Identifier | Default Workspace |
 |---|---|---|
 | Citizen | `demo.citizen@civicsync.demo` | `/citizen` |
@@ -13,6 +16,7 @@ When `CIVICSYNC_DEMO_MODE=true` (enabled in local development), CivicSync provid
 | Field Worker (Electrical) | `DEMO-WORK` | `/field` |
 | Field Worker (Roads) | `DEMO-WORK2` | `/field` |
 | Auditor | `DEMO-AUDIT` | `/command` |
+| Contractor | `DEMO-CONTR` | `/command` |
 
 ## Flagship End-to-End Walkthrough
 1. Open `/` and click **Launch Interactive Demo** → **Citizen Portal** (home ward: Sector 18, Noida).
